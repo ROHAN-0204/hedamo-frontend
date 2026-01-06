@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hedamo Product Disclosures</title>
+    <style>
+        :root {
+            /* Institutional color palette */
+            --color-bg-primary: #f1f5f9;
+            --color-bg-secondary: #eeeeeb;
+            --color-bg-card: #f3eeee;
+            --color-text-primary: #0c0e10;
+            --color-text-secondary: #64748b;
+            --color-text-muted: #94a3b8;
+            --color-border: #e2e8f0;
+            --color-accent: #3b82f6;
+            --color-accent-hover: #3a63bb;
+            --color-status-draft: #f1f5f9;
+            --color-status-submitted: #eff6ff;
+            --color-status-published: #259662;
+            
+            /* Status border colors */
+            --border-status-draft: #abaeb1;
+            --border-status-submitted: #bfdbfe;
+            --border-status-published: #bbf7d0;
+            
+            /* Spacing system (4px scale) */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 16px;
+            --space-lg: 24px;
+            --space-xl: 32px;
+            --space-2xl: 48px;
+            
+            /* Typography scale */
+            --font-size-xs: 12px;
+            --font-size-sm: 14px;
+            --font-size-base: 16px;
+            --font-size-lg: 18px;
+            --font-size-xl: 20px;
+            --font-size-2xl: 24px;
+            --font-size-3xl: 32px;
+            
+            /* Border radius */
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--color-bg-primary);
+            color: var(--color-text-primary);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            font-size: var(--font-size-base);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: var(--space-lg);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: var(--space-2xl);
+        }
+
+        .header h1 {
+            font-size: var(--font-size-3xl);
+            font-weight: 700;
+            color: var(--color-text-primary);
+            margin: 0 0 var(--space-md) 0;
+            letter-spacing: -0.02em;
+        }
+
+        .header p {
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-lg);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-wrapper {
+            flex: 1;
+            min-width: 300px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--space-md) var(--space-lg);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            font-size: var(--font-size-base);
+            transition: all 200ms ease;
+            background: var(--color-bg-secondary);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .filters, .sorts {
+            display: flex;
+            gap: var(--space-md);
+            flex-wrap: wrap;
+        }
+
+        .filter-chip, .sort-chip {
+            padding: var(--space-sm) var(--space-md);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            background: var(--color-bg-secondary);
+            font-size: var(--font-size-sm);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 200ms ease;
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .filter-chip:hover, .sort-chip:hover {
+            border-color: var(--color-accent);
+            background: var(--color-accent-hover);
+            color: white;
+        }
+
+        .filter-chip.active, .sort-chip.active {
+            border-color: var(--color-accent);
+            background: var(--color-accent);
+            color: white;
+        }
+
+        .filter-chip.active[data-status="draft"] {
+            background: var(--color-status-draft);
+            border-color: var(--border-status-draft);
+            color: var(--color-text-primary);
+        }
+
+        .filter-chip.active[data-status="submitted"] {
+            background: var(--color-status-submitted);
+            border-color: var(--border-status-submitted);
+            color: var(--color-text-primary);
+        }
+
+        .filter-chip.active[data-status="published"] {
+            background: var(--color-status-published);
+            border-color: var(--border-status-published);
+            color: var(--color-text-primary);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+        }
+
+        .product-card {
+            background: var(--color-bg-card);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            border-color: var(--color-accent);
+        }
+
+        .product-card:focus {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 2px;
+        }
+
+        .product-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .product-name {
+            font-size: var(--font-size-xl);
+            font-weight: 700;
+            margin: 0 0 var(--space-xs) 0;
+            color: var(--color-text-primary);
+        }
+
+        .product-meta {
+            display: flex;
+            gap: var(--space-md);
+            margin-bottom: var(--space-md);
+        }
+
+        .product-category, .product-producer {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            font-weight: 500;
+        }
+
+        .status-badge {
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-md);
+            font-size: var(--font-size-xs);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-badge.draft {
+            background: var(--color-status-draft);
+            color: #64748b;
+            border: 1px solid var(--border-status-draft);
+        }
+
+        .status-badge.submitted {
+            background: var(--color-status-submitted);
+            color: #1e40af;
+            border: 1px solid var(--border-status-submitted);
+        }
+
+        .status-badge.published {
+            background: var(--color-status-published);
+            color: #166534;
+            border: 1px solid var(--border-status-published);
+        }
+
+        .product-timestamp {
+            font-size: var(--font-size-sm);
+            color: var(--color-text-muted);
+        }
+
+        .detail-view {
+            display: none;
+            background: var(--color-bg-card);
+            border-radius: var(--radius-lg);
+            padding: var(--space-2xl);
+            margin-top: var(--space-2xl);
+            border: 2px solid var(--color-border);
+        }
+
+        .detail-view.active {
+            display: block;
+            animation: slideDown 250ms cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .disclaimer {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-2xl);
+            font-size: var(--font-size-sm);
+        }
+
+        .disclaimer strong {
+            color: #92400e;
+        }
+
+        .disclosure-summary {
+            background: var(--color-bg-secondary);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-xl);
+            margin-bottom: var(--space-xl);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .summary-label {
+            font-weight: 500;
+            color: var(--color-text-secondary);
+        }
+
+        .summary-value {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .version-history {
+            margin-bottom: var(--space-xl);
+        }
+
+        .version-history h3 {
+            font-size: var(--font-size-lg);
+            margin: 0 0 var(--space-lg) 0;
+            color: var(--color-text-primary);
+        }
+
+        .version-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: var(--space-lg);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            margin-bottom: var(--space-md);
+            background: var(--color-bg-secondary);
+        }
+
+        .empty-state, .loading-state {
+            text-align: center;
+            padding: var(--space-2xl);
+            color: var(--color-text-secondary);
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: var(--radius-md);
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-line {
+            height: 16px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .skeleton-card {
+            padding: var(--space-lg);
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-lg);
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-wrapper {
+                min-width: auto;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Hedamo Product Disclosures</h1>
+            <p>Producer-declared product information presented for transparency. All data provided by producers.</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-wrapper">
+                <input type="text" class="search-input" placeholder="Search products by name..." id="searchInput">
+            </div>
+            <div class="filters">
+                <div class="filter-chip active" data-category="all">All Categories</div>
+                <div class="filter-chip" data-category="Electronics">Electronics</div>
+                <div class="filter-chip" data-category="Healthcare">Healthcare</div>
+                <div class="filter-chip" data-category="Food">Food</div>
+            </div>
+            <div class="sorts">
+                <div class="sort-chip active" data-sort="date">Latest</div>
+                <div class="sort-chip" data-sort="name">Name</div>
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be populated here -->
+        </div>
+
+        <div class="detail-view" id="detailView">
+            <div class="disclaimer">
+                <strong>This page presents producer-declared information; it is not certification or verification.</strong> 
+                All content is provided by producers and has not been independently verified by Hedamo.
+            </div>
+            
+            <div class="disclosure-summary" id="disclosureSummary">
+                <!-- Summary populated dynamically -->
+            </div>
+            
+            <div class="version-history" id="versionHistory">
+                <!-- Version history populated dynamically -->
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state hidden" id="emptyState">
+            <h3>No products match your criteria</h3>
+            <p>Try adjusting your search, filters, or sorting options to see available disclosures.</p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data matching requirements
+        const products = [
+            {
+                id: 1,
+                name: "Wireless Health Monitor",
+                category: "Healthcare",
+                producer: "MedTech Solutions Pvt Ltd",
+                status: "published",
+                updated: "2026-01-05T14:30:00",
+                declaredBy: "Dr. Anjali Sharma",
+                declaredDate: "2026-01-04T10:15:00",
+                evidenceCount: 3,
+                versions: [
+                    { date: "2026-01-04T10:15:00", status: "submitted", note: "Initial disclosure" },
+                    { date: "2026-01-05T09:45:00", status: "published", note: "Published after review" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Organic Almond Milk",
+                category: "Food",
+                producer: "GreenFields Dairy",
+                status: "draft",
+                updated: "2026-01-06T11:20:00",
+                declaredBy: "Quality Team",
+                declaredDate: "2026-01-06T09:30:00",
+                evidenceCount: 1,
+                versions: [
+                    { date: "2026-01-06T09:30:00", status: "draft", note: "Draft disclosure started" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Smart Traffic Controller",
+                category: "Electronics",
+                producer: "SmartCity Tech",
+                status: "submitted",
+                updated: "2026-01-03T16:45:00",
+                declaredBy: "Engineering Lead",
+                declaredDate: "2026-01-03T14:20:00",
+                evidenceCount: 5,
+                versions: [
+                    { date: "2026-01-03T14:20:00", status: "draft", note: "Initial draft" },
+                    { date: "2026-01-03T16:45:00", status: "submitted", note: "Submitted for review" }
+                ]
+            }
+        ];
+
+        let currentProducts = [...products];
+        let activeFilters = { category: 'all', status: 'all' };
+        let activeSort = 'date';
+
+        const elements = {
+            searchInput: document.getElementById('searchInput'),
+            productsGrid: document.getElementById('productsGrid'),
+            detailView: document.getElementById('detailView'),
+            disclosureSummary: document.getElementById('disclosureSummary'),
+            versionHistory: document.getElementById('versionHistory'),
+            emptyState: document.getElementById('emptyState')
+        };
+
+        // Initialize
+        renderProducts();
+        setupEventListeners();
+
+        function setupEventListeners() {
+            // Search
+            elements.searchInput.addEventListener('input', debounce(filterProducts, 300));
+
+            // Filter chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const category = chip.dataset.category;
+                    updateFilters('category', category);
+                });
+            });
+
+            // Sort chips
+            document.querySelectorAll('.sort-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const sort = chip.dataset.sort;
+                    updateSort(sort);
+                });
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDetailView();
+                }
+            });
+        }
+
+        function updateFilters(type, value) {
+            activeFilters[type] = value;
+            
+            // Update UI
+            document.querySelectorAll(`[data-${type}]`).forEach(chip => {
+                chip.classList.toggle('active', chip.dataset[type] === value);
+            });
+            
+            filterProducts();
+        }
+
+        function updateSort(sort) {
+            activeSort = sort;
+            
+            // Update UI
+            document.querySelectorAll('.sort-chip').forEach(chip => {
+                chip.classList.toggle('active', chip.dataset.sort === sort);
+            });
+            
+            sortProducts();
+            renderProducts();
+        }
+
+        function filterProducts() {
+            const searchTerm = elements.searchInput.value.toLowerCase();
+            
+            currentProducts = products.filter(product => {
+                const matchesSearch = !searchTerm || 
+                    product.name.toLowerCase().includes(searchTerm) ||
+                    product.producer.toLowerCase().includes(searchTerm);
+                
+                const matchesCategory = activeFilters.category === 'all' || 
+                    product.category === activeFilters.category;
+                
+                const matchesStatus = activeFilters.status === 'all' || 
+                    product.status === activeFilters.status;
+                
+                return matchesSearch && matchesCategory && matchesStatus;
+            });
+            
+            sortProducts();
+            renderProducts();
+        }
+
+        function sortProducts() {
+            currentProducts.sort((a, b) => {
+                if (activeSort === 'date') {
+                    return new Date(b.updated) - new Date(a.updated);
+                } else {
+                    return a.name.localeCompare(b.name);
+                }
+            });
+        }
+
+        function renderProducts() {
+            elements.productsGrid.innerHTML = '';
+            elements.emptyState.classList.add('hidden');
+            elements.detailView.classList.remove('active');
+
+            if (currentProducts.length === 0) {
+                elements.emptyState.classList.remove('hidden');
+                return;
+            }
+
+            currentProducts.forEach(product => {
+                const card = createProductCard(product);
+                elements.productsGrid.appendChild(card);
+            });
+        }
+
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.productId = product.id;
+            card.tabIndex = 0;
+            
+            card.innerHTML = `
+                <div class="product-header">
+                    <h3 class="product-name">${product.name}</h3>
+                    <div class="product-meta">
+                        <span class="product-category">${product.category}</span>
+                        <span class="product-producer">by ${product.producer}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="status-badge ${product.status}">${product.status.toUpperCase()}</span>
+                        <span class="product-timestamp">
+                            ${formatDate(product.updated)}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            card.addEventListener('click', () => showDetailView(product));
+            return card;
+        }
+
+        function showDetailView(product) {
+            elements.detailView.classList.add('active');
+            elements.disclosureSummary.innerHTML = `
+                <div class="summary-row">
+                    <span class="summary-label">Declared by</span>
+                    <span class="summary-value">${product.declaredBy}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Declared on</span>
+                    <span class="summary-value">${formatDate(product.declaredDate)}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-label">Evidence attached</span>
+                    <span class="summary-value">${product.evidenceCount} files</span>
+                </div>
+            `;
+            
+            const versionsHtml = product.versions.map(version => `
+                <div class="version-item">
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: var(--space-xs);">${formatDate(version.date)}</div>
+                        <div style="color: var(--color-text-secondary); font-size: var(--font-size-sm);">${version.note}</div>
+                    </div>
+                    <span class="status-badge ${version.status}">${version.status.toUpperCase()}</span>
+                </div>
+            `).join('');
+            
+            elements.versionHistory.innerHTML = `
+                <h3>Version History</h3>
+                ${versionsHtml}
+            `;
+            
+            // Scroll to top of detail view
+            elements.detailView.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeDetailView() {
+            elements.detailView.classList.remove('active');
+        }
+
+        function formatDate(dateString) {
+            return new Date(dateString).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Simulate loading state (for demo)
+        window.addEventListener('load', () => {
+            elements.productsGrid.innerHTML = `
+                <div class="skeleton-card" style="display: flex; flex-direction: column; gap: var(--space-md);">
+                    <div class="skeleton-line" style="width: 80%; height: 20px;"></div>
+                    <div class="skeleton-line" style="width: 60%; height: 14px;"></div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="skeleton" style="width: 80px; height: 24px;"></div>
+                        <div class="skeleton-line" style="width: 120px; height: 14px;"></div>
+                    </div>
+                </div>
+                <div class="skeleton-card" style="display: flex; flex-direction: column; gap: var(--space-md);">
+                    <div class="skeleton-line" style="width: 70%; height: 20px;"></div>
+                    <div class="skeleton-line" style="width: 50%; height: 14px;"></div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <div class="skeleton" style="width: 80px; height: 24px;"></div>
+                        <div class="skeleton-line" style="width: 110px; height: 14px;"></div>
+                    </div>
+                </div>
+            `;
+            
+            setTimeout(() => {
+                renderProducts();
+            }, 1200);
+        });
+    </script>
+</body>
+</html>
